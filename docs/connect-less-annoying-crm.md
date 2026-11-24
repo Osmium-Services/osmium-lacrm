@@ -1,6 +1,7 @@
 ---
 title: Connect Less Annoying CRM
 tags: lacrm, crm, less annoying crm, api key, webhook, forms, pipeline, sales
+page: admin/settings/lacrm
 ---
 
 **Less Annoying CRM** connects your site to your CRM. Other services use it, for example to create trade customers from CRM sales.
