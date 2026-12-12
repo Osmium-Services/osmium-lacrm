@@ -65,6 +65,8 @@ class LacrmWebhook
      * to match.
      *
      * @return array<int, array{event: string, payload: array<string, mixed>}>
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $payload
      */
     private static function formSubmitted(array $payload, array $config): array
     {
@@ -84,7 +86,11 @@ class LacrmWebhook
         ]];
     }
 
-    /** The form's ID. LACRM's docs put it at PublicFormId, and in PublicFormMetaData; older payloads nest it in FormSubmission. */
+    /**
+     * The form's ID. LACRM's docs put it at PublicFormId, and in PublicFormMetaData; older payloads nest it in FormSubmission.
+     *
+     * @param array<string, mixed> $payload
+     */
     public static function formId(array $payload): string
     {
         $candidates = [
@@ -102,7 +108,10 @@ class LacrmWebhook
         return '';
     }
 
-    /** @return array<int, array{event: string, payload: array<string, mixed>}> */
+    /**
+     * @return array<int, array{event: string, payload: array<string, mixed>}>
+     * @param array<string, mixed> $payload
+     */
     private static function contactUpdated(array $payload): array
     {
         $contacts = $payload['Contacts'] ?? [];
@@ -118,6 +127,8 @@ class LacrmWebhook
      * announced: this service never guesses which pipeline matters.
      *
      * @return array<int, array{event: string, payload: array<string, mixed>}>
+     * @param array<string, mixed> $config
+     * @param array<string, mixed> $payload
      */
     private static function pipelineChanges(array $payload, array $config): array
     {

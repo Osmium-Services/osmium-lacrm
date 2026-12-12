@@ -19,7 +19,10 @@ class LacrmClient
 
     // Webhooks
 
-    /** @param string[] $events */
+    /**
+     * @param string[] $events
+     * @return array<string, mixed>
+     */
     public function createWebhook(string $url, array $events, string $scope = 'Account'): array
     {
         return $this->call(function: 'CreateWebhook', parameters: [
@@ -29,11 +32,13 @@ class LacrmClient
         ]);
     }
 
+    /** @return array<string, mixed> */
     public function listWebhooks(): array
     {
         return $this->call(function: 'GetWebhooks', parameters: []);
     }
 
+    /** @return array<string, mixed> */
     public function deleteWebhook(string $webhookId): array
     {
         return $this->call(function: 'DeleteWebhook', parameters: ['WebhookId' => $webhookId]);
@@ -41,11 +46,13 @@ class LacrmClient
 
     // Contacts
 
+    /** @return array<string, mixed> */
     public function searchContactsByEmail(string $email): array
     {
         return $this->call(function: 'SearchContacts', parameters: ['SearchTerms' => $email]);
     }
 
+    /** @return array<string, mixed> */
     public function getContact(string $contactId): array
     {
         return $this->call(function: 'GetContact', parameters: ['ContactId' => $contactId]);
@@ -53,7 +60,7 @@ class LacrmClient
 
     /**
      * @param string[] $contactIds
-     * @return array{results: array<string, array>, errors: array<string, string>} keyed by contact id, with the reason for each failure
+     * @return array{results: array<string, array<string, mixed>>, errors: array<string, string>} keyed by contact id, with the reason for each failure
      */
     public function getContactsParallel(array $contactIds): array
     {
@@ -77,7 +84,11 @@ class LacrmClient
         return ['results' => $results, 'errors' => $errors];
     }
 
-    /** People linked to a company, found by searching its name and keeping those whose CompanyId matches. */
+    /**
+     * People linked to a company, found by searching its name and keeping those whose CompanyId matches.
+     *
+     * @return array<int, array<string, mixed>>
+     */
     public function getLinkedPeople(string $companyId, string $companyName): array
     {
         $result = $this->call(function: 'GetContacts', parameters: [
@@ -99,12 +110,15 @@ class LacrmClient
 
     // Pipelines
 
+    /** @return array<string, mixed> */
     public function getPipelines(): array
     {
         return $this->call(function: 'GetPipelines', parameters: []);
     }
 
-    /** @return array<int, array> Every pipeline item in the pipeline that has the status */
+    /**
+     * @return array<int, array<string, mixed>> Every pipeline item in the pipeline that has the status
+     */
     public function getPipelineItemsWithStatus(string $pipelineId, string $statusId): array
     {
         return $this->paged(function: 'GetPipelineItems', parameters: [
@@ -115,7 +129,9 @@ class LacrmClient
 
     // Connection
 
-    /** @return array{success: bool, message: string, user?: array} */
+    /**
+     * @return array{success: bool, message: string, user?: array<string, mixed>}
+     */
     public function testConnection(): array
     {
         $parameters = $this->userId === '' ? [] : ['UserId' => $this->userId];
@@ -138,7 +154,11 @@ class LacrmClient
 
     // Transport
 
-    /** @throws \RuntimeException On a network error, bad JSON, or an error from LACRM */
+    /**
+     * @throws \RuntimeException On a network error, bad JSON, or an error from LACRM
+     * @param array<string, mixed> $parameters
+     * @return array<string, mixed>
+     */
     private function call(string $function, array $parameters): array
     {
         $body = \json_encode(
@@ -185,7 +205,10 @@ class LacrmClient
         return 'LACRM API returned something that is not JSON' . ($status > 0 ? " (HTTP {$status})" : '');
     }
 
-    /** @return array<int, array> Results of every page, up to $maxPages */
+    /**
+     * @return array<int, array<string, mixed>> Results of every page, up to $maxPages
+     * @param array<string, mixed> $parameters
+     */
     private function paged(string $function, array $parameters, int $maxPages): array
     {
         $all = [];
@@ -205,7 +228,7 @@ class LacrmClient
      * One batch of single-record calls in parallel.
      *
      * @param string[] $ids
-     * @return array{0: array<string, array>, 1: array<string, string>} [results by id, error reason by id]
+     * @return array{0: array<string, array<string, mixed>>, 1: array<string, string>} [results by id, error reason by id]
      */
     private function fetchBatch(string $function, string $parameterName, array $ids): array
     {

@@ -12,7 +12,10 @@ namespace Osmium\Services\Lacrm\Models;
  */
 class LacrmLookup
 {
-    /** @param array{contactId?: string} $payload */
+    /**
+     * @param array{contactId?: string} $payload
+     * @return array<string, mixed>|null
+     */
     public static function contact(array $payload): ?array
     {
         $client = self::client();
@@ -25,7 +28,7 @@ class LacrmLookup
 
     /**
      * @param array{contactIds?: string[]} $payload
-     * @return array{results: array, errors: array}|null
+     * @return array{results: array<string, array<string, mixed>>, errors: array<string, string>}|null
      */
     public static function contacts(array $payload): ?array
     {
@@ -38,7 +41,7 @@ class LacrmLookup
 
     /**
      * @param array{companyId?: string, companyName?: string} $payload
-     * @return array<int, array>|null
+     * @return array<int, array<string, mixed>>|null
      */
     public static function linkedPeople(array $payload): ?array
     {
@@ -50,19 +53,27 @@ class LacrmLookup
         return $client->getLinkedPeople(companyId: $companyId, companyName: (string) ($payload['companyName'] ?? ''));
     }
 
-    /** @return array<int, array>|null Pipeline items at the configured Won status */
+    /**
+     * @return array<int, array<string, mixed>>|null Pipeline items at the configured Won status
+     * @param array<string, mixed> $payload
+     */
     public static function wonContacts(array $payload): ?array
     {
         return self::itemsAt(statusKey: 'wonStatusId');
     }
 
-    /** @return array<int, array>|null Pipeline items at the configured Lost status */
+    /**
+     * @return array<int, array<string, mixed>>|null Pipeline items at the configured Lost status
+     * @param array<string, mixed> $payload
+     */
     public static function lostContacts(array $payload): ?array
     {
         return self::itemsAt(statusKey: 'lostStatusId');
     }
 
-    /** @return array<int, array>|null */
+    /**
+     * @return array<int, array<string, mixed>>|null
+     */
     private static function itemsAt(string $statusKey): ?array
     {
         $config = LacrmConfig::get();

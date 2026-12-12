@@ -14,6 +14,7 @@ class LacrmConfig
     public const PATH = 'app/config/services/osmium-lacrm.json.php';
     private const HEADER = "<?php exit(); ?>\n";
 
+    /** @var array<string, mixed>|null */
     private static ?array $config = null;
 
     /** @return array<string, mixed> */
