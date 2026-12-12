@@ -14,7 +14,6 @@ class LacrmClient
     private const API_URL = 'https://api.lessannoyingcrm.com/v2/';
     private const BATCH_SIZE = 8; // Parallel fetches go out in small batches, never all at once
     private const BATCH_PAUSE_MICROSECONDS = 250000;
-    private const MAX_PAGES = 20;
 
     public function __construct(private string $apiKey, private string $userId = '') {}
 
