@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Osmium\Services\Lacrm\Controllers;
 
+use Osmium\Core\Config;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Services\Lacrm\Models\LacrmClient;
 use Osmium\Services\Lacrm\Models\LacrmConfig;
@@ -32,7 +33,7 @@ class LacrmController extends AdminController
         unset($page['apiKey'], $page['webhookSecret']); // Secrets never reach the page
 
         $this->data['admin']['config']['lacrm'] = $page;
-        $this->data['admin']['webhookUrl'] = LacrmClient::webhookUrl(siteUrl: (string) $this->osmium->config->site->FQDN);
+        $this->data['admin']['webhookUrl'] = LacrmClient::webhookUrl(siteUrl: (string) $this->config()->site->FQDN);
         $this->data['admin']['settingsSaved'] = $_SESSION['lacrm_saved'] ?? false;
         $this->data['admin']['settingsError'] = $_SESSION['lacrm_error'] ?? false;
         $this->data['admin']['result'] = $_SESSION['lacrm_result'] ?? null;
@@ -115,7 +116,7 @@ class LacrmController extends AdminController
 
         $client = $this->client();
         LacrmConfig::save(['handshakeOpenUntil' => \time() + LacrmWebhook::HANDSHAKE_WINDOW_SECONDS]);
-        $url = LacrmClient::webhookUrl(siteUrl: (string) $this->osmium->config->site->FQDN);
+        $url = LacrmClient::webhookUrl(siteUrl: (string) $this->config()->site->FQDN);
 
         try {
             $client->createWebhook(url: $url, events: LacrmWebhook::EVENTS);
@@ -165,5 +166,16 @@ class LacrmController extends AdminController
         $_SESSION['lacrm_error'] = $message;
         $this->redirect('settings/lacrm/');
         exit;
+    }
+
+    private function config(): Config
+    {
+        $config = $this->osmium->config;
+        $isMissing = $config === null;
+        if ($isMissing) {
+            throw new \LogicException('Config is not available.');
+        }
+
+        return $config;
     }
 }

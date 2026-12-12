@@ -36,8 +36,9 @@ class LacrmConfig
     /** @return array<string, mixed> */
     public static function get(): array
     {
-        $cached = self::$config !== null;
-        if ($cached) return self::$config;
+        $cachedConfig = self::$config;
+        $isCached = $cachedConfig !== null;
+        if ($isCached) return $cachedConfig;
 
         self::$config = self::read(path: self::PATH);
 
